@@ -1,4 +1,5 @@
-﻿using Confluent.Kafka;
+﻿using AutoMapper;
+using Confluent.Kafka;
 using Microsoft.EntityFrameworkCore;
 using Mono.Data.Institute.Db;
 using Mono.Share.Kafka;
@@ -55,24 +56,16 @@ namespace Mono.Consumers
 
         public async Task ProcessKafkaMessage(ConsumeResult<string, string> result)
         {
-            var db = _services.CreateScope().ServiceProvider.GetService<InstituteDbContext>()!;
+            var sp = _services.CreateScope().ServiceProvider;
+            var db = sp.GetService<InstituteDbContext>()!;
+            var mapper = sp.GetService<IMapper>()!;
             switch (result.Message.Key)
             {
                 case nameof(Events.Institute.Register):
                     {
                         var m = JsonConvert.DeserializeObject<Events.Institute.Register>(result.Message.Value);
                         if (m == null) { _logger.LogError("Topic {Topic} Message Not Valid", result.Topic); return; }
-                        db.Institute_Institutes.Add(new Data.Institute.InstituteModel
-                        {
-                            Address = m.Address,
-                            Description = m.Description,
-                            Name = m.Name,
-                            LocationsRange = m.LocationsRange,
-                            Location = m.Location,
-                            HasBuffet = m.HasBuffet,
-                            HasParking = m.HasParking,
-                            HasRestRoom = m.HasRestRoom,
-                        });
+                        db.Institute_Institutes.Add(mapper.Map<Data.Institute.InstituteModel>(m));
                         db.SaveChanges();
                         break;
                     }
@@ -91,7 +84,12 @@ namespace Mono.Consumers
                     {
                         var m = JsonConvert.DeserializeObject<Events.Institute.Verify>(result.Message.Value);
                         if (m == null) { _logger.LogError("Topic {Topic} Message Not Valid", result.Topic); return; }
-                        var I = db.Institute_Institutes.Where(p => p.Id == m.InstituteId).ExecuteUpdateAsync(p=>p.SetProperty(p=>p.Veryify , true));
+                        var I = db.Institute_Institutes.FirstOrDefault(p => p.Id == m.InstituteId);
+                        if (I == null) { _logger.LogError("Topic {Topic} Message {Ofsset} Id Not In Database", result.Topic, result.Offset); return; }
+                        sp.GetService<EventBus>()!.AddEvent(new Events.User.AddRoule() { Roule = Global.InstituteRoule, UserId = I.UserId });
+                        I.Veryify = true;
+                        db.Institute_Institutes.Update(I);
+                        db.SaveChanges();
                         break;
                     }
                 default:

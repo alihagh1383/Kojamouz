@@ -64,7 +64,11 @@ namespace Mono.Consumers
                     {
                         var m = JsonConvert.DeserializeObject<Events.User.PhoneConfierm>(result.Message.Value);
                         if (m == null) { _logger.LogError("Topic {Topic} Message Not Valid", result.Topic); return; }
-                        await db.Auth_Users.Where(p => p.Id == m.Id).ExecuteUpdateAsync(p => p.SetProperty(p => p.PhoneIsConfirmed, p => true));
+                        var U = db.Auth_Users.FirstOrDefault(p => p.Id == m.Id);
+                        if (U == null) { _logger.LogError("Topic {Topic} Message {Ofsset} Id Not In Database", result.Topic, result.Offset); return; }
+                        U.PhoneIsConfirmed = true;
+                        db.Auth_Users.Update(U);
+                        db.SaveChanges();
                         break;
                     }
                 case nameof(Events.User.Register):
@@ -75,7 +79,22 @@ namespace Mono.Consumers
                         if (!string.IsNullOrWhiteSpace(m.Password)) u.SetPassword(m.Password);
                         if (Global.PhoneAttribute.IsValid(m.Phone)) u.Phone = m.Phone;
                         await db.Auth_Users.AddAsync(u);
-                        await db.SaveChangesAsync();
+                        db.SaveChanges();
+                        break;
+                    }
+                case nameof(Events.User.AddRoule):
+                    {
+                        var m = JsonConvert.DeserializeObject<Events.User.AddRoule>(result.Message.Value);
+                        if (m == null) { _logger.LogError("Topic {Topic} Message Not Valid", result.Topic); return; }
+                        var U = db.Auth_Users.FirstOrDefault(p => p.Id == m.UserId);
+                        if (U == null) { _logger.LogError("Topic {Topic} Message {Ofsset} Id Not In Database", result.Topic, result.Offset); return; }
+                        var r = db.Auth_Roles.FirstOrDefault(p => p.Name == m.Roule);
+                        if (r == null)
+                            r = db.Auth_Roles.Add(new Data.Auth.RoleModel { Name = m.Roule }).Entity;
+                        db.SaveChanges();
+                        U.Roles.Add(r.Id);
+                        db.Auth_Users.Update(U);
+                        db.SaveChanges();
                         break;
                     }
                 default:

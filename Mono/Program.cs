@@ -1,3 +1,4 @@
+﻿using Microsoft.AspNetCore.Mvc.ApplicationParts;
 using Mono;
 using Mono.Consumers;
 using Mono.Data.Auth.Db;
@@ -10,7 +11,7 @@ var Dirs = new List<string> { Global.Files, Global.AuthFiles };
 foreach (var Dir in Dirs) if (!Directory.Exists(Dir)) Directory.CreateDirectory(Dir);
 
 // Load Env
-Mono.Share.Methods.EnvFile.Load(Assembly.GetAssembly(typeof(Program))!.FullName!);
+Mono.Share.Methods.EnvFile.Load("Mono");
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -68,10 +69,25 @@ app.MapControllers();
 
 // Test Seed
 {
+
     var sp = app.Services.CreateScope();
+    var bus = sp.ServiceProvider.GetService<EventBus>()!;
+
     var auth = sp.ServiceProvider.GetService<AuthDbcontext>()!;
     if (!auth.Auth_Users.Any(p => p.Username == "admin"))
         auth.Auth_Users.Add(new Mono.Data.Auth.UserModel { Username = "admin" }.SetPassword("dgfhghliufcjhmjvjythgc hgvchgchngbfc hngnbfvhngx hmgchgv gnhgnbvhg"));
     auth.SaveChanges();
+
+    var ins = sp.ServiceProvider.GetService<InstituteDbContext>()!;
+    if (!ins.Institute_LocationRanges.Any())
+        bus.AddEvent(new Mono.Events.LocationRange.Add()
+        {
+            Id = Guid.CreateVersion7(),
+            LocationType = Mono.Share.Types.LocationType.Continent,
+            Name = "برو بابا",
+        });
+
+
+
 }
 app.Run();

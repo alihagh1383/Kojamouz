@@ -26,9 +26,14 @@ namespace Mono.Controllers.Institute.V1
             var id = HttpContext.User.Claims.FirstOrDefault(p => p.Type == Global.JWTIdClaimType)?.Value;
             if (id == null) return Unauthorized();
             if (!Guid.TryParse(id, out Guid guid)) return Unauthorized();
-            if (!instituteDbContext.Institute_Institutes.Any(p => p.UserId == guid))
-                bus.AddEvent(mapper.Map<Mono.Events.Institute.Register>(institute));
-            else return Forbid();
+            if (instituteDbContext.Institute_Institutes.Any(p => p.UserId == guid)) return Forbid();
+            if (!instituteDbContext.Institute_LocationRanges.Any(p => p.Id == institute.LocationsRange))
+            {
+                return NotFound("Location Not Found");
+            }
+            var e = mapper.Map<Mono.Events.Institute.Register>(institute);
+            e.UserId = guid;
+            bus.AddEvent(e);
             return Created();
         }
         [Authorize]

@@ -6,6 +6,7 @@ namespace Mono.Events.Institute
 {
     public record Register() : Event(nameof(Institute), nameof(Register))
     {
+        public  Guid UserId { get; set; }
         public string Name { get; set; }
         public string? Description { get; set; }
         public string? Address { get; set; }

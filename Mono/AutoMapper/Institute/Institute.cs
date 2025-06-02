@@ -10,6 +10,8 @@ namespace Mono.AutoMapper.Institute
         {
             CreateMap<InstituteModel, InstituteRegister>();
             CreateMap<InstituteModel, InstituteGetMe>();
+            CreateMap<DTO.Institute.InstituteRegister, Events.Institute.Register>();
+            CreateMap<Events.Institute.Register, InstituteModel>();
         }
     }
 }

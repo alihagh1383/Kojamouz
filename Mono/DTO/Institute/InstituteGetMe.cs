@@ -5,6 +5,7 @@ namespace Mono.DTO.Institute
 {
     public class InstituteGetMe
     {
+        public Guid Id { get; set; }
         public string Name { get; set; } = null!;
         public string? Description { get; set; }
         public string? Address { get; set; }

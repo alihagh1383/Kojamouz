@@ -91,3 +91,4 @@ namespace Mono.Consumers
             await Task.CompletedTask;
         }
     }
+}
