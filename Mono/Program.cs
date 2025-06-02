@@ -1,7 +1,9 @@
 using Mono;
+using Mono.Consumers;
 using Mono.Data.Auth.Db;
 using Mono.Data.Institute.Db;
 using Mono.Data.Web.Db;
+using Mono.External;
 using Mono.Share.Kafka;
 using System.Reflection;
 var Dirs = new List<string> { Global.Files, Global.AuthFiles };
@@ -34,8 +36,16 @@ builder.Services.AddCors(p => p.AddDefaultPolicy(p => p.AllowAnyHeader().AllowAn
 builder.Services.AddSingleton<KafkaProducerService>();
 builder.Services.AddSingleton<EventBus>();
 builder.Services.AddHostedService(p => p.GetService<EventBus>()!);
+// Add Event Consumers
+builder.Services.AddHostedService<UserConsumer>();
+builder.Services.AddHostedService<SMSConsumer>();
+builder.Services.AddHostedService<CourseConsumer>();
+// Add Externals
+builder.Services.AddSingleton<SMS_Hirosms>();
 
 var app = builder.Build();
+// Use Cors
+app.UseCors();
 
 // Configure the HTTP request pipeline.
 //if (app.Environment.IsDevelopment())
