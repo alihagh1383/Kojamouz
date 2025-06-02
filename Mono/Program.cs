@@ -40,6 +40,9 @@ builder.Services.AddHostedService(p => p.GetService<EventBus>()!);
 builder.Services.AddHostedService<UserConsumer>();
 builder.Services.AddHostedService<SMSConsumer>();
 builder.Services.AddHostedService<CourseConsumer>();
+builder.Services.AddHostedService<ShoppingCardConsumer>();
+builder.Services.AddHostedService<InstituteConsumer>();
+builder.Services.AddHostedService<ProfessorConsumer>();
 // Add Externals
 builder.Services.AddSingleton<SMS_Hirosms>();
 
