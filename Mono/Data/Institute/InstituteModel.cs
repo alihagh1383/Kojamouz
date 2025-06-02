@@ -13,6 +13,7 @@ namespace Mono.Data.Institute
         public Guid LocationsRange { get; set; }
         public GpsLocation? Location { get; set; }
         public Guid Image { get; set; }
+        public List<Guid> Files { get; set; } = [];
         public List<DayTimeLen> OpenTimes { get; set; } = [];
         public bool HasParking { get; set; } = false;
         public bool HasRestRoom { get; set; } = false;

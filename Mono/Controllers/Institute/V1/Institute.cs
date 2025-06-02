@@ -48,6 +48,7 @@ namespace Mono.Controllers.Institute.V1
             await file.CopyToAsync(systemfile);
             await systemfile.FlushAsync();
             systemfile.Close();
+            bus.AddEvent(new Events.Institute.UploadFile() { FileId = fileId, InstituteId = I.Id });
             return Created();
         }
         [Authorize]

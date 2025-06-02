@@ -75,6 +75,17 @@ namespace Mono.Consumers
                         db.SaveChanges();
                         break;
                     }
+                case nameof(Events.Institute.UploadFile):
+                    {
+                        var m = JsonConvert.DeserializeObject<Events.Institute.UploadFile>(result.Message.Value);
+                        if (m == null) { _logger.LogError("Topic {Topic} Message Not Valid", result.Topic); return; }
+                        var I = db.Institute_Institutes.FirstOrDefault(p => p.Id == m.InstituteId);
+                        if (I == null) { _logger.LogError("Topic {Topic} Message {Ofsset} Id Not In Database", result.Topic, result.Offset); return; }
+                        I.Files.Add(m.FileId);
+                        db.Institute_Institutes.Update(I);
+                        db.SaveChanges();
+                        break;
+                    }
                 default:
                     _logger.LogError("Topic {Topic} Message Not Valid", result.Topic);
                     break;
