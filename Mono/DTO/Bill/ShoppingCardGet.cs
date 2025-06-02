@@ -1,4 +1,4 @@
-﻿namespace Mono.DTO.Web
+﻿namespace Mono.DTO.bill
 {
     public class ShoppingCardGet
     {

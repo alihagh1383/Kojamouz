@@ -9,7 +9,7 @@ namespace Mono.Data.Institute
         public Guid Institute { get; set; }
         public Guid Professor { get; set; }
         public decimal Price { get; set; }
-        public Guid LocationRange { get; set; } 
+        public Guid LocationRange { get; set; }
         public string? Address { get; set; }
         public List<Guid> Images { get; set; } = [];
         public string? Description { get; set; }
@@ -27,12 +27,13 @@ namespace Mono.Data.Institute
         public bool HasDormitory { get; set; } = false;
         public float Rating { get; set; }
         public List<Comment> Comments { get; set; } = [];
-
+        public List<Guid> StudentsUserId { get; set; } = [];
+        public bool Full { get; set; } = false;
     }
-     public class Comment
+    public class Comment
     {
         public Guid UserId { get; set; }
         public string? Description { get; set; }
-        public float Rating {  set; get; }
+        public float Rating { set; get; }
     }
 }

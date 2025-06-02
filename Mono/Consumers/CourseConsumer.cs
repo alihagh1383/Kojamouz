@@ -1,8 +1,8 @@
 ﻿using Confluent.Kafka;
 using Mono.Controllers.Institute.V1;
 using Mono.Data.Auth.Db;
+using Mono.Data.Bill.Db;
 using Mono.Data.Institute.Db;
-using Mono.Data.Web.Db;
 using Mono.External;
 using Mono.Share.Kafka;
 using Mono.Share.Types;
@@ -63,7 +63,7 @@ namespace Mono.Consumers
         public async Task ProcessKafkaMessage(ConsumeResult<string, string> result)
         {
             var idb = _services.CreateScope().ServiceProvider.GetService<InstituteDbContext>()!;
-            var wdb = _services.CreateScope().ServiceProvider.GetService<WebDbContext>()!;
+            var bdb = _services.CreateScope().ServiceProvider.GetService<BillDbContext>()!;
             switch (result.Message.Key)
             {
                 case nameof(Events.Course.Add):
@@ -94,38 +94,84 @@ namespace Mono.Consumers
                             Times = m.Times,
                             Professor = m.Professors,
                         });
-                        wdb.Web_Courses.Add(new Data.Web.CourseModel() { Id = m.Id });
+                        bdb.Bill_Courses.Add(new Data.Bill.CourseModel
+                        {
+                            Id = m.Id,
+                            Price = m.Price,
+                            Capacity = m.Capacity,
+                        });
+                        idb.SaveChanges();
+                        bdb.SaveChanges();
                         break;
                     }
                 case nameof(Events.Course.Edit):
                     {
                         var m = JsonConvert.DeserializeObject<Events.Course.Edit>(result.Message.Value);
                         if (m == null) { _logger.LogError("Topic {Topic} Message Not Valid", result.Topic); return; }
-                        var c = idb.Institute_Courses.FirstOrDefault(p => p.Id == m.Id);
-                        if (c == null) { _logger.LogError("Topic {Topic} Message {Offset} Course Not Found For Update", result.Topic, result.Offset); return; }
-                        c.Id = m.Id;
-                        c.Accessories = m.Accessories;
-                        c.Address = m.Address;
-                        c.Capacity = m.Capacity;
-                        c.Category = m.Category;
-                        c.CertificateType = m.CertificateType;
-                        c.Description = m.Description;
-                        c.Discount = m.Discount;
-                        c.EndDate = m.EndDate;
-                        c.HasDormitory = m.HasDormitory;
-                        c.Images = m.Images;
-                        c.Institute = m.Institute;
-                        c.Level = m.Level;
-                        c.LocationRange = m.LocationRange;
-                        c.MinCapacity = m.MinCapacity;
-                        c.Price = m.Price;
-                        c.Name = m.Name;
-                        c.Requirements = m.Requirements;
-                        c.StartDate = m.StartDate;
-                        c.Times = m.Times;
-                        c.Professor = m.Professors;
-                        idb.Institute_Courses.Update(c);
+                        var Ic = idb.Institute_Courses.FirstOrDefault(p => p.Id == m.Id);
+                        if (Ic != null)
+                        {
+                            Ic.Id = m.Id;
+                            Ic.Accessories = m.Accessories;
+                            Ic.Address = m.Address;
+                            Ic.Capacity = m.Capacity;
+                            Ic.Category = m.Category;
+                            Ic.CertificateType = m.CertificateType;
+                            Ic.Description = m.Description;
+                            Ic.Discount = m.Discount;
+                            Ic.EndDate = m.EndDate;
+                            Ic.HasDormitory = m.HasDormitory;
+                            Ic.Images = m.Images;
+                            Ic.Institute = m.Institute;
+                            Ic.Level = m.Level;
+                            Ic.LocationRange = m.LocationRange;
+                            Ic.MinCapacity = m.MinCapacity;
+                            Ic.Price = m.Price;
+                            Ic.Name = m.Name;
+                            Ic.Requirements = m.Requirements;
+                            Ic.StartDate = m.StartDate;
+                            Ic.Times = m.Times;
+                            Ic.Professor = m.Professors;
+                            idb.Institute_Courses.Update(Ic);
+                            idb.SaveChanges();
+                        }
+                        else _logger.LogError("Topic {Topic} Message {Offset} Course Not Found For Update", result.Topic, result.Offset);
+                        var bc = bdb.Bill_Courses.FirstOrDefault(p => p.Id == m.Id);
+                        if (bc != null)
+                        {
+                            bc.Price = m.Price;
+                            bc.Capacity = m.Capacity;
+                            bdb.Bill_Courses.Update(bc);
+                            bdb.SaveChanges();
+                        }
+
+                        break;
+                    }
+                case nameof(Events.Course.PreBuy):
+                    {
+                        var m = JsonConvert.DeserializeObject<Events.Course.PreBuy>(result.Message.Value);
+                        if (m == null) { _logger.LogError("Topic {Topic} Message Not Valid", result.Topic); return; }
+                        var Ic = idb.Institute_Courses.First(p => p.Id == m.CourseId);
+                        Ic.StudentsUserId.Add(m.UserID);
+                        if (Ic.StudentsUserId.Count > Ic.Capacity) { Ic.Full = true; }
+                        idb.Institute_Courses.Update(Ic);
                         idb.SaveChanges();
+
+                        var bc = bdb.Bill_Courses.First(p => p.Id == m.CourseId);
+                        bc.StudentsUserId.Add(m.UserID);
+                        var bw = bdb.Bill_Wallets.First(p => p.UserId == m.UserID);
+                        bw.Transitions.Add(new Data.Bill.Transition
+                        {
+                            Amount = m.Price,
+                            For = m.CourseId.ToString(),
+                            IsOut = true,
+                            Description = "Buy " + m.CourseId.ToString(),
+                        });
+                        bw.Balance -= m.Price;
+                        if (bc.StudentsUserId.Count > bc.Capacity) { bc.buyable = true; }
+                        bdb.Bill_Courses.Update(bc);
+                        bdb.Bill_Wallets.Update(bw);
+                        bdb.SaveChanges();
                         break;
                     }
                 default:

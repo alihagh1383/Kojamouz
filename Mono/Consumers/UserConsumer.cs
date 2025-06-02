@@ -2,6 +2,7 @@
 using Confluent.Kafka;
 using Microsoft.EntityFrameworkCore;
 using Mono.Data.Auth.Db;
+using Mono.Data.Bill.Db;
 using Mono.Share.Kafka;
 using Newtonsoft.Json;
 
@@ -57,18 +58,19 @@ namespace Mono.Consumers
 
         public async Task ProcessKafkaMessage(ConsumeResult<string, string> result)
         {
-            var db = _services.CreateScope().ServiceProvider.GetService<AuthDbcontext>()!;
+            var authdb = _services.CreateScope().ServiceProvider.GetService<AuthDbcontext>()!;
+            var billdb = _services.CreateScope().ServiceProvider.GetService<BillDbContext>()!;
             switch (result.Message.Key)
             {
                 case nameof(Events.User.PhoneConfierm):
                     {
                         var m = JsonConvert.DeserializeObject<Events.User.PhoneConfierm>(result.Message.Value);
                         if (m == null) { _logger.LogError("Topic {Topic} Message Not Valid", result.Topic); return; }
-                        var U = db.Auth_Users.FirstOrDefault(p => p.Id == m.Id);
+                        var U = authdb.Auth_Users.FirstOrDefault(p => p.Id == m.Id);
                         if (U == null) { _logger.LogError("Topic {Topic} Message {Ofsset} Id Not In Database", result.Topic, result.Offset); return; }
                         U.PhoneIsConfirmed = true;
-                        db.Auth_Users.Update(U);
-                        db.SaveChanges();
+                        authdb.Auth_Users.Update(U);
+                        authdb.SaveChanges();
                         break;
                     }
                 case nameof(Events.User.Register):
@@ -78,23 +80,30 @@ namespace Mono.Consumers
                         var u = new Data.Auth.UserModel() { Id = m.Id, Username = m.Username };
                         if (!string.IsNullOrWhiteSpace(m.Password)) u.SetPassword(m.Password);
                         if (Global.PhoneAttribute.IsValid(m.Phone)) u.Phone = m.Phone;
-                        await db.Auth_Users.AddAsync(u);
-                        db.SaveChanges();
+                        await authdb.Auth_Users.AddAsync(u);
+                        authdb.SaveChanges();
+                        await billdb.Bill_Wallets.AddAsync(new Data.Bill.WalletModel
+                        {
+                            Id = Guid.CreateVersion7(),
+                            Balance = 0,
+                            UserId = u.Id,
+                        });
+                        billdb.SaveChanges();
                         break;
                     }
                 case nameof(Events.User.AddRoule):
                     {
                         var m = JsonConvert.DeserializeObject<Events.User.AddRoule>(result.Message.Value);
                         if (m == null) { _logger.LogError("Topic {Topic} Message Not Valid", result.Topic); return; }
-                        var U = db.Auth_Users.FirstOrDefault(p => p.Id == m.UserId);
+                        var U = authdb.Auth_Users.FirstOrDefault(p => p.Id == m.UserId);
                         if (U == null) { _logger.LogError("Topic {Topic} Message {Ofsset} Id Not In Database", result.Topic, result.Offset); return; }
-                        var r = db.Auth_Roles.FirstOrDefault(p => p.Name == m.Roule);
+                        var r = authdb.Auth_Roles.FirstOrDefault(p => p.Name == m.Roule);
                         if (r == null)
-                            r = db.Auth_Roles.Add(new Data.Auth.RoleModel { Name = m.Roule }).Entity;
-                        db.SaveChanges();
+                            r = authdb.Auth_Roles.Add(new Data.Auth.RoleModel { Name = m.Roule }).Entity;
+                        authdb.SaveChanges();
                         U.Roles.Add(r.Id);
-                        db.Auth_Users.Update(U);
-                        db.SaveChanges();
+                        authdb.Auth_Users.Update(U);
+                        authdb.SaveChanges();
                         break;
                     }
                 default:

@@ -2,8 +2,8 @@
 using Mono;
 using Mono.Consumers;
 using Mono.Data.Auth.Db;
+using Mono.Data.Bill.Db;
 using Mono.Data.Institute.Db;
-using Mono.Data.Web.Db;
 using Mono.External;
 using Mono.Share.Kafka;
 using System.Reflection;
@@ -30,7 +30,7 @@ Mono.Share.Methods.OpenAPI.AddOpenApi(builder.Services);
 // Add DbContext 
 Mono.Share.Methods.DbAdd.AddDbContextPool<AuthDbcontext>(builder.Services, "Auth", builder.Configuration, builder.Environment.IsDevelopment());
 Mono.Share.Methods.DbAdd.AddDbContextPool<InstituteDbContext>(builder.Services, "Institute", builder.Configuration, builder.Environment.IsDevelopment());
-Mono.Share.Methods.DbAdd.AddDbContextPool<WebDbContext>(builder.Services, "Web", builder.Configuration, builder.Environment.IsDevelopment());
+Mono.Share.Methods.DbAdd.AddDbContextPool<BillDbContext>(builder.Services, "Bill", builder.Configuration, builder.Environment.IsDevelopment());
 // Add Cors
 builder.Services.AddCors(p => p.AddDefaultPolicy(p => p.AllowAnyHeader().AllowAnyOrigin().AllowAnyMethod()));
 // Add Event Bus 
@@ -46,6 +46,7 @@ builder.Services.AddHostedService<InstituteConsumer>();
 builder.Services.AddHostedService<ProfessorConsumer>();
 builder.Services.AddHostedService<LocationRangeConsumer>();
 builder.Services.AddHostedService<CategoryConsumer>();
+builder.Services.AddHostedService<WalletConsumer>();
 // Add Externals
 builder.Services.AddSingleton<SMS_Hirosms>();
 

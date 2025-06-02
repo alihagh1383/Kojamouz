@@ -27,7 +27,7 @@ namespace Mono.Share.OpenAPI.SchemeTransformer
                         Type = SecuritySchemeType.Http,
                         Scheme = "bearer", // "bearer" refers to the header name here
                         In = ParameterLocation.Header,
-                        BearerFormat = "Json Web Token",
+                        BearerFormat = "Json bill Token",
                     },
                 };
                 document.Components ??= new OpenApiComponents();

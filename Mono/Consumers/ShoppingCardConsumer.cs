@@ -1,7 +1,7 @@
 ﻿using Confluent.Kafka;
 using Microsoft.EntityFrameworkCore;
+using Mono.Data.Bill.Db;
 using Mono.Data.Institute.Db;
-using Mono.Data.Web.Db;
 using Mono.Share.Kafka;
 using Newtonsoft.Json;
 
@@ -56,17 +56,18 @@ namespace Mono.Consumers
 
         public async Task ProcessKafkaMessage(ConsumeResult<string, string> result)
         {
-            var db = _services.CreateScope().ServiceProvider.GetService<WebDbContext>()!;
+            var db = _services.CreateScope().ServiceProvider.GetService<BillDbContext>()!;
             switch (result.Message.Key)
             {
                 case nameof(Events.ShoppingCard.New):
                     {
                         var m = JsonConvert.DeserializeObject<Events.ShoppingCard.New>(result.Message.Value);
                         if (m == null) { _logger.LogError("Topic {Topic} Message Not Valid", result.Topic); return; }
-                        db.Web_ShoppingCards.Add(new Data.Web.ShoppingCardModel
+                        db.Bill_ShoppingCards.Add(new Data.Bill.ShoppingCardModel
                         {
                             Id = m.Id,
                             UserId = m.UserId,
+                            WalletId = db.Bill_Wallets.First(p => p.UserId == m.UserId).Id,
                         });
                         db.SaveChanges();
                         break;
@@ -75,17 +76,22 @@ namespace Mono.Consumers
                     {
                         var m = JsonConvert.DeserializeObject<Events.ShoppingCard.AddToUser>(result.Message.Value);
                         if (m == null) { _logger.LogError("Topic {Topic} Message Not Valid", result.Topic); return; }
-                        await db.Web_ShoppingCards.Where(p => p.Id == m.Id).ExecuteUpdateAsync(p => p.SetProperty(p => p.UserId, m.UserId));
+                        var sh = db.Bill_ShoppingCards.FirstOrDefault(p => p.Id == m.Id);
+                        if (sh == null) { _logger.LogError("Topic {Topic} Message {Ofsset} Id Not In Database", result.Topic, result.Offset); return; }
+                        sh.WalletId = db.Bill_Wallets.First(p => p.UserId == m.UserId).Id;
+                        sh.UserId = m.UserId;
+                        db.Bill_ShoppingCards.Update(sh);
+                        db.SaveChanges();
                         break;
                     }
                 case nameof(Events.ShoppingCard.AddCourse):
                     {
                         var m = JsonConvert.DeserializeObject<Events.ShoppingCard.AddCourse>(result.Message.Value);
                         if (m == null) { _logger.LogError("Topic {Topic} Message Not Valid", result.Topic); return; }
-                        var sh = db.Web_ShoppingCards.FirstOrDefault(p => p.Id == m.CardId);
+                        var sh = db.Bill_ShoppingCards.FirstOrDefault(p => p.Id == m.CardId);
                         if (sh == null) { _logger.LogError("Topic {Topic} Message {Ofsset} Id Not In Database", result.Topic, result.Offset); return; }
                         sh.Courses.Add(m.CourseId);
-                        db.Web_ShoppingCards.Update(sh);
+                        db.Bill_ShoppingCards.Update(sh);
                         db.SaveChanges();
                         break;
                     }

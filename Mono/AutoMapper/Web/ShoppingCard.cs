@@ -1,6 +1,6 @@
 ﻿using AutoMapper;
-using Mono.Data.Web;
-using Mono.DTO.Web;
+using Mono.Data.Bill;
+using Mono.DTO.bill;
 
 namespace Mono.AutoMapper.Web
 {

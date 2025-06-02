@@ -2,15 +2,15 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
-using Mono.Data.Web.Db;
-using Mono.DTO.Web;
+using Mono.Data.Bill.Db;
+using Mono.DTO.bill;
 using Mono.Share.Kafka;
 
-namespace Mono.Controllers.Web.V1
+namespace Mono.Controllers.Bill.V1
 {
-    [Route("api/Web/V1/[controller]")]
+    [Route("api/bill/V1/[controller]")]
     [ApiController]
-    public class ShoppingCard(WebDbContext webDbContext, EventBus bus, IMapper mapper) : ControllerBase
+    public class ShoppingCard(BillDbContext billDbContext, EventBus bus, IMapper mapper) : ControllerBase
     {
         [HttpGet("{CardId}")]
         [ProducesResponseType(StatusCodes.Status404NotFound, Description = "CardId Not Exist")]
@@ -19,7 +19,7 @@ namespace Mono.Controllers.Web.V1
         [EndpointSummary(nameof(Get))]
         public ActionResult Get(Guid Id)
         {
-            var c = webDbContext.Web_ShoppingCards.FirstOrDefault(p => p.Id == Id);
+            var c = billDbContext.Bill_ShoppingCards.FirstOrDefault(p => p.Id == Id);
             if (c == null) return NotFound();
             if (c.UserId != null)
             {
@@ -49,7 +49,7 @@ namespace Mono.Controllers.Web.V1
         [EndpointDescription("Auth With Jwt")]
         public ActionResult AddToUser(Guid Id)
         {
-            var c = webDbContext.Web_ShoppingCards.FirstOrDefault(p => p.Id == Id);
+            var c = billDbContext.Bill_ShoppingCards.FirstOrDefault(p => p.Id == Id);
             if (c == null) return NotFound();
             if (c.UserId != null) return Forbid();
             if (!Guid.TryParse(User.Claims.FirstOrDefault(p => p.Type == Global.JWTIdClaimType)?.Value ?? "", out var id)) return Forbid();
@@ -59,12 +59,12 @@ namespace Mono.Controllers.Web.V1
         [HttpPost("{CardId}/AddCourse/{CourseId}")]
         [ProducesResponseType(StatusCodes.Status200OK, Description = "Ok")]
         [ProducesResponseType(StatusCodes.Status404NotFound, Description = "CardId Not Exist Or CourseId")]
-        [ProducesResponseType(StatusCodes.Status403Forbidden, Description = "Card Have User")]
+        [ProducesResponseType(StatusCodes.Status403Forbidden, Description = "Card Have Other User")]
         [EndpointSummary(nameof(AddToUser))]
         [EndpointDescription("Auth With Jwt")]
         public ActionResult AddCourse(Guid CardId, Guid CourseId)
         {
-            var c = webDbContext.Web_ShoppingCards.FirstOrDefault(p => p.Id == CardId);
+            var c = billDbContext.Bill_ShoppingCards.FirstOrDefault(p => p.Id == CardId);
             if (c == null) return NotFound();
             if (c.UserId != null)
             {
@@ -72,10 +72,37 @@ namespace Mono.Controllers.Web.V1
                 if (!Guid.TryParse(User.Claims.FirstOrDefault(p => p.Type == Global.JWTIdClaimType)?.Value ?? "", out var id)) return Forbid();
                 if (id != c.UserId) return Forbid();
             }
-            if (!webDbContext.Web_Courses.Any(p => p.Id == CourseId)) return NotFound();
+            if (!billDbContext.Bill_Courses.Any(p => p.Id == CourseId)) return NotFound();
             bus.AddEvent(new Events.ShoppingCard.AddCourse() { CardId = CardId, CourseId = CourseId });
             return Ok();
         }
+        [Authorize]
+        [HttpGet("{CardId}/Pay")]
+        [ProducesResponseType(StatusCodes.Status404NotFound, Description = "CardId Not Exist")]
+        [ProducesResponseType(StatusCodes.Status403Forbidden, Description = "CardId Not For User Or User Not Login")]
+        [ProducesResponseType(StatusCodes.Status422UnprocessableEntity, Description = "Wallet Balnce Not Good")]
+        [ProducesResponseType(typeof(ShoppingCardGet), StatusCodes.Status200OK, Description = "Ok")]
+        [EndpointSummary(nameof(Pay))]
+        public ActionResult Pay(Guid Id)
+        {
+            var c = billDbContext.Bill_ShoppingCards.FirstOrDefault(p => p.Id == Id);
+            if (c == null) return NotFound();
+            if (!Guid.TryParse(User.Claims.FirstOrDefault(p => p.Type == Global.JWTIdClaimType)?.Value ?? "", out var id)) return Forbid();
+            if (c.UserId == null)
+            {
+                bus.AddEvent(new Events.ShoppingCard.AddToUser() { Id = c.Id, UserId = id });
+            }
+            if (id != c.UserId) return Forbid();
+            var w = billDbContext.Bill_Wallets.First(p => p.UserId == id);
+            var corses = billDbContext.Bill_Courses.Where(p => c.Courses.Contains(p.Id));
+            if (w.Balance < corses.Sum(p => (p.Price <= 5_000_000_0) ? p.Price * (decimal)0.07 : p.Price * (decimal)0.05)) return UnprocessableEntity();
+            c.IsLocked = false;
+            foreach (var p in corses)
+            {
+                bus.AddEvent(new Events.Course.PreBuy() { UserID = id, CourseId = p.Id, Price = (p.Price <= 5_000_000_0) ? p.Price * (decimal)0.07 : p.Price * (decimal)0.05 });
+            }
+            return Ok();
 
+        }
     }
 }
