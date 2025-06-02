@@ -4,7 +4,6 @@ namespace Mono.DTO.Institute
 {
     public class CourseEdit
     {
-        public Guid Id { get; set; }
         public string Name { get; set; } = null!;
         public Guid Institute { get; set; }
         public Guid Professors { get; set; }

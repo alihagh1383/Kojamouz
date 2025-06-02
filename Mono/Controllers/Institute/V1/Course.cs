@@ -52,14 +52,14 @@ namespace Mono.Controllers.Institute.V1
             bus.AddEvent(mapper.Map<Events.Course.Add>(course));
             return Created();
         }
-        [HttpPost]
+        [HttpPost("{Id}")]
         [ProducesResponseType(StatusCodes.Status202Accepted, Description = "Ok")]
         [ProducesResponseType(StatusCodes.Status401Unauthorized, Description = "Not CardId In JWT Token")]
         [ProducesResponseType(StatusCodes.Status403Forbidden, Description = "User Registered And Not Have Institute")]
         [ProducesResponseType(StatusCodes.Status400BadRequest, Description = "Post Data Not Valid")]
         [ProducesResponseType(StatusCodes.Status404NotFound, Description = "Course Not Exist Or Not For This Institute")]
         [EndpointSummary(nameof(EditCourse))]
-        public IActionResult EditCourse(CourseEdit course)
+        public IActionResult EditCourse(Guid Id, CourseEdit course)
         {
             var id = HttpContext.User.Claims.FirstOrDefault(p => p.Type == Global.JWTIdClaimType)?.Value;
             if (id == null) return Unauthorized();
@@ -69,8 +69,10 @@ namespace Mono.Controllers.Institute.V1
             if (!instituteDbContext.Institute_Professors.Any(p => p.Id == course.Professors)) ModelState.TryAddModelException(nameof(course), new("Institute_Professors Not Exist"));
             if (!instituteDbContext.Institute_LocationRanges.Any(p => p.Id == course.LocationRange)) ModelState.TryAddModelException(nameof(course), new("LocationRange Not Exist"));
             if (!ModelState.IsValid) return BadRequest(ModelState);
-            if (instituteDbContext.Institute_Courses.FirstOrDefault(p => p.Id == course.Id) is not { } C || C.Institute != I.Id) return NotFound();
-            bus.AddEvent(mapper.Map<Events.Course.Edit>(course));
+            if (instituteDbContext.Institute_Courses.FirstOrDefault(p => p.Id == Id) is not { } C || C.Institute != I.Id) return NotFound();
+            var ev = mapper.Map<Events.Course.Edit>(course);
+            ev.Id = Id;
+            bus.AddEvent(ev);
             return Accepted();
         }
 

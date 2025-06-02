@@ -1,4 +1,5 @@
 ﻿using Confluent.Kafka;
+using Microsoft.EntityFrameworkCore;
 using Mono.Data.Institute.Db;
 using Mono.Share.Kafka;
 using Newtonsoft.Json;
@@ -84,6 +85,13 @@ namespace Mono.Consumers
                         I.Files.Add(m.FileId);
                         db.Institute_Institutes.Update(I);
                         db.SaveChanges();
+                        break;
+                    }
+                case nameof(Events.Institute.Verify):
+                    {
+                        var m = JsonConvert.DeserializeObject<Events.Institute.Verify>(result.Message.Value);
+                        if (m == null) { _logger.LogError("Topic {Topic} Message Not Valid", result.Topic); return; }
+                        var I = db.Institute_Institutes.Where(p => p.Id == m.InstituteId).ExecuteUpdateAsync(p=>p.SetProperty(p=>p.Veryify , true));
                         break;
                     }
                 default:

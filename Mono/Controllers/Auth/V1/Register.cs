@@ -29,7 +29,7 @@ namespace Mono.Controllers.Auth.V1
                 Password = Password
             };
             bus.AddEvent(ue);
-            return Ok(ue);
+            return Ok(ue.Id);
         }
         [HttpGet("{Phone}")]
         [ProducesResponseType(typeof(Guid), StatusCodes.Status200OK, Description = "Ok")]

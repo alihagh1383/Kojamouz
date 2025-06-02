@@ -43,6 +43,8 @@ builder.Services.AddHostedService<CourseConsumer>();
 builder.Services.AddHostedService<ShoppingCardConsumer>();
 builder.Services.AddHostedService<InstituteConsumer>();
 builder.Services.AddHostedService<ProfessorConsumer>();
+builder.Services.AddHostedService<LocationRangeConsumer>();
+builder.Services.AddHostedService<CategoryConsumer>();
 // Add Externals
 builder.Services.AddSingleton<SMS_Hirosms>();
 
