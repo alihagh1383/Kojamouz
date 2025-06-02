@@ -12,6 +12,7 @@ namespace Mono.AutoMapper.Institute
             CreateMap<CourseAdd, CourseModel>();
             CreateMap<CourseAdd, Events.Course.Add>();
             CreateMap<CourseEdit, Events.Course.Edit>();
+            CreateMap<Events.Course.Add, CourseModel>();
         }
     }
 }

@@ -5,6 +5,7 @@ namespace Mono.Events.Course
 {
     public record Add() : Event(nameof(Course), nameof(Add))
     {
+        public Guid Id { get; set; }
         public string Name { get; set; } = null!;
         public Guid Institute { get; set; }
         public Guid Professors { get; set; }
