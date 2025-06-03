@@ -1,5 +1,4 @@
 ﻿using Confluent.Kafka;
-using Mono.Data.Auth.Db;
 using Mono.External;
 using Mono.Share.Kafka;
 using Newtonsoft.Json;

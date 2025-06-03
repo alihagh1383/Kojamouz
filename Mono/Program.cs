@@ -1,12 +1,9 @@
-﻿using Microsoft.AspNetCore.Mvc.ApplicationParts;
-using Mono;
-using Mono.Consumers;
-using Mono.Data.Auth.Db;
-using Mono.Data.Bill.Db;
-using Mono.Data.Institute.Db;
+﻿using Mono;
+using Mono.Auth.Data.Db;
+using Mono.Bill.Data.Db;
 using Mono.External;
+using Mono.Institute.Data.Db;
 using Mono.Share.Kafka;
-using System.Reflection;
 var Dirs = new List<string> { Global.Files, Global.AuthFiles };
 foreach (var Dir in Dirs) if (!Directory.Exists(Dir)) Directory.CreateDirectory(Dir);
 
@@ -18,9 +15,15 @@ var builder = WebApplication.CreateBuilder(args);
 // Add services to the container.
 
 // Add AutoMapper
-builder.Services.AddAutoMapper(typeof(Program));
+builder.Services.AddAutoMapper(
+    typeof(Mono.Auth.Asm),
+    typeof(Mono.Bill.Asm),
+    typeof(Mono.Institute.Asm));
 // Add Controllers
-builder.Services.AddControllers();
+builder.Services.AddControllers()
+    .AddApplicationPart(typeof(Mono.Auth.Asm).Assembly)
+    .AddApplicationPart(typeof(Mono.Bill.Asm).Assembly)
+    .AddApplicationPart(typeof(Mono.Institute.Asm).Assembly);
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
 // Auth Add
@@ -38,15 +41,16 @@ builder.Services.AddSingleton<KafkaProducerService>();
 builder.Services.AddSingleton<EventBus>();
 builder.Services.AddHostedService(p => p.GetService<EventBus>()!);
 // Add Event Consumers
-builder.Services.AddHostedService<UserConsumer>();
-builder.Services.AddHostedService<SMSConsumer>();
-builder.Services.AddHostedService<CourseConsumer>();
-builder.Services.AddHostedService<ShoppingCardConsumer>();
-builder.Services.AddHostedService<InstituteConsumer>();
-builder.Services.AddHostedService<ProfessorConsumer>();
-builder.Services.AddHostedService<LocationRangeConsumer>();
-builder.Services.AddHostedService<CategoryConsumer>();
-builder.Services.AddHostedService<WalletConsumer>();
+builder.Services.AddHostedService<Mono.Auth.Consumers.UserConsumer>();
+builder.Services.AddHostedService<Mono.Bill.Consumers.CourseConsumer>();
+builder.Services.AddHostedService<Mono.Bill.Consumers.ShoppingCardConsumer>();
+builder.Services.AddHostedService<Mono.Bill.Consumers.UserConsumer>();
+builder.Services.AddHostedService<Mono.Bill.Consumers.WalletConsumer>();
+builder.Services.AddHostedService<Mono.Institute.Consumers.CategoryConsumer>();
+builder.Services.AddHostedService<Mono.Institute.Consumers.CourseConsumer>();
+builder.Services.AddHostedService<Mono.Institute.Consumers.InstituteConsumer>();
+builder.Services.AddHostedService<Mono.Institute.Consumers.LocationRangeConsumer>();
+builder.Services.AddHostedService<Mono.Institute.Consumers.ProfessorConsumer>();
 // Add Externals
 builder.Services.AddSingleton<SMS_Hirosms>();
 
@@ -76,17 +80,17 @@ app.MapControllers();
 
     var auth = sp.ServiceProvider.GetService<AuthDbcontext>()!;
     if (!auth.Auth_Users.Any(p => p.Username == "admin"))
-        auth.Auth_Users.Add(new Mono.Data.Auth.UserModel { Username = "admin" }.SetPassword("dgfhghliufcjhmjvjythgc hgvchgchngbfc hngnbfvhngx hmgchgv gnhgnbvhg"));
+        auth.Auth_Users.Add(new Mono.Auth.Data.UserModel { Username = "admin" }.SetPassword("dgfhghliufcjhmjvjythgc hgvchgchngbfc hngnbfvhngx hmgchgv gnhgnbvhg"));
     auth.SaveChanges();
 
-    var ins = sp.ServiceProvider.GetService<InstituteDbContext>()!;
-    if (!ins.Institute_LocationRanges.Any())
-        bus.AddEvent(new Mono.Events.LocationRange.Add()
-        {
-            Id = Guid.CreateVersion7(),
-            LocationType = Mono.Share.Types.LocationType.Continent,
-            Name = "برو بابا",
-        });
+    //var ins = sp.ServiceProvider.GetService<InstituteDbContext>()!;
+    //if (!ins.Institute_LocationRanges.Any())
+    //    bus.AddEvent(new Mono.Events.LocationRange.Add()
+    //    {
+    //        Id = Guid.CreateVersion7(),
+    //        LocationType = Mono.Share.Types.LocationType.Continent,
+    //        Name = "برو بابا",
+    //    });
 
 
 
