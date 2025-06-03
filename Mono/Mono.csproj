@@ -16,12 +16,6 @@
 		<Folder Include="Files\" />
 		</ItemGroup>
 
-	<ItemGroup>
-		<Content Include="..\.dockerignore">
-			<Link>.dockerignore</Link>
-		</Content>
-	</ItemGroup>
-
 
 	<ItemGroup>
 		<ProjectReference Include="..\Mono.Auth\Mono.Auth.csproj" />
