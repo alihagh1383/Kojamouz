@@ -26,12 +26,12 @@ namespace Mono.Institute.Controllers.V1
             if (instituteDbContext.Institute_Institutes.FirstOrDefault(p => p.UserId == guid) is not { Veryify: true } I) return Forbid();
             if (!ModelState.IsValid) return BadRequest(ModelState);
             var pae = mapper.Map<Events.Professor.Add>(professor);
-            pae.UserId = guid;
-            pae.InstituteID = Guid.NewGuid();
+            pae.UserId = professor.UserId;
+            pae.InstituteID = I.Id;
             bus.AddEvent(pae);
             return Ok();
         }
-        [HttpPost]
+        [HttpGet]
         [Authorize(Roles = Global.InstituteRoule)]
         [ProducesResponseType(typeof(List<ProfessorGet>), StatusCodes.Status200OK, Description = "Ok")]
         [ProducesResponseType(StatusCodes.Status401Unauthorized, Description = "Not Id In JWT Token")]
@@ -43,7 +43,7 @@ namespace Mono.Institute.Controllers.V1
             if (id == null) return Unauthorized();
             if (!Guid.TryParse(id, out Guid guid)) return Unauthorized();
             if (instituteDbContext.Institute_Institutes.FirstOrDefault(p => p.UserId == guid) is not { Veryify: true } I) return Forbid();
-            var ps = instituteDbContext.Institute_Professors.Where(p => I.Professors.Contains(p.Id));
+            var ps = instituteDbContext.Institute_Professors.Where(p =>p.InstituteId == I.Id);
             return Ok(mapper.Map<List<ProfessorGet>>(ps));
         }
         [HttpGet("{Id}")]

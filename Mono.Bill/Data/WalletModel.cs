@@ -6,6 +6,7 @@ namespace Mono.Bill.Data
     {
         public Guid Id { get; set; }
         public Guid UserId { get; set; }
+        public Guid? InstituteId { get; set; }
         public decimal Balance { get; set; }
         public string InviteCode { get; set; } = MrX.Web.Security.Random.String(8);
         public Guid? inviter { get; set; }

@@ -11,7 +11,7 @@ namespace Mono.Institute.Controllers.V1
     public class Course(InstituteDbContext instituteDbContext, EventBus bus, IMapper mapper) : ControllerBase
     {
 
-        [HttpGet("{CardId}")]
+        [HttpGet("{Id}")]
         [ProducesResponseType(typeof(CourseGet), StatusCodes.Status200OK, Description = "Ok")]
         [ProducesResponseType(StatusCodes.Status404NotFound, Description = "Course Not Found")]
         [EndpointSummary(nameof(GetCourse))]

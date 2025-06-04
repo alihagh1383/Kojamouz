@@ -3,7 +3,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace Mono.Events.Category
 {
-    public record Add() : Event(nameof(LocationRange), nameof(Add))
+    public record Add() : Event(nameof(Category), nameof(Add))
     {
         public Guid Id { get; set; }
         [Required] public string Name { get; set; } = null!;

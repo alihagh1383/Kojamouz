@@ -1,0 +1,17 @@
+﻿<!DOCTYPE html>
+
+<html>
+<head>
+    <meta name="viewport" content="width=device-width" />
+    <title>@ViewBag.Title</title>
+</head>
+<body>
+    <div>
+        @RenderBody()
+    </div>
+    @if(ViewBag.Balazor == true)
+    {
+        <script src="_framework/blazor.server.js"></script>
+    }
+</body>
+</html>

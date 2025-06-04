@@ -88,18 +88,21 @@ namespace Mono.Bill.Controllers.V1
             if (c == null) return NotFound();
             if (!Guid.TryParse(User.Claims.FirstOrDefault(p => p.Type == Global.JWTIdClaimType)?.Value ?? "", out var id)) return Forbid();
             if (c.UserId == null)
-            {
                 bus.AddEvent(new Events.ShoppingCard.AddToUser() { Id = c.Id, UserId = id });
-            }
             if (id != c.UserId) return Forbid();
             var w = billDbContext.Bill_Wallets.First(p => p.UserId == id);
             var corses = billDbContext.Bill_Courses.Where(p => c.Courses.Contains(p.Id));
             if (w.Balance < corses.Sum(p => p.Price <= 5_000_000_0 ? p.Price * (decimal)0.07 : p.Price * (decimal)0.05)) return UnprocessableEntity();
-            c.IsLocked = false;
+            c.IsLocked = true;
+            billDbContext.Bill_ShoppingCards.Update(c);
+            billDbContext.SaveChanges();
             foreach (var p in corses)
-            {
-                bus.AddEvent(new Events.Course.PreBuy() { UserID = id, CourseId = p.Id, Price = p.Price <= 5_000_000_0 ? p.Price * (decimal)0.07 : p.Price * (decimal)0.05 });
-            }
+                bus.AddEvent(new Events.Course.PreBuy()
+                {
+                    UserID = id,
+                    CourseId = p.Id,
+                    Price = p.Price <= 5_000_000_0 ? p.Price * (decimal)0.07 : p.Price * (decimal)0.05,
+                });
             return Ok();
 
         }

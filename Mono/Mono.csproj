@@ -4,12 +4,10 @@
 		<TargetFramework>net10.0</TargetFramework>
 		<Nullable>enable</Nullable>
 		<ImplicitUsings>enable</ImplicitUsings>
-		<DockerDefaultTargetOS>Linux</DockerDefaultTargetOS>
 	</PropertyGroup>
 
 	<ItemGroup>
 		<PackageReference Include="AutoMapper" Version="14.0.0" />
-		<PackageReference Include="Microsoft.VisualStudio.Azure.Containers.Tools.Targets" Version="1.22.1-Preview.1" />
 	</ItemGroup>
 
 	<ItemGroup>
@@ -19,7 +17,6 @@
 
 	<ItemGroup>
 		<ProjectReference Include="..\Mono.Auth\Mono.Auth.csproj" />
-		<ProjectReference Include="..\Mono.Bill\Mono.Bill.csproj" />
 		<ProjectReference Include="..\Mono.Institute\Mono.Institute.csproj" />
 	</ItemGroup>
 

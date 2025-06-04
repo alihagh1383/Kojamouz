@@ -66,6 +66,9 @@ namespace Mono.Bill.Consumers
                             Id = m.Id,
                             Price = m.Price,
                             Capacity = m.Capacity,
+                            InstituteId = m.Institute,
+                            buyable = true,
+                            StudentsUserId = []
                         });
                         bdb.SaveChanges();
                         break;
@@ -91,18 +94,86 @@ namespace Mono.Bill.Consumers
                         if (m == null) { _logger.LogError("Topic {Topic} Message Not Valid", result.Topic); return; }
                         var bc = bdb.Bill_Courses.First(p => p.Id == m.CourseId);
                         bc.StudentsUserId.Add(m.UserID);
-                        var bw = bdb.Bill_Wallets.First(p => p.UserId == m.UserID);
-                        bw.Transitions.Add(new Data.Transition
+                        var Admin = bdb.Bill_Wallets.First(p => p.UserId == Global.AdminGuid);
+
+                        var Buyer = bdb.Bill_Wallets.First(p => p.UserId == m.UserID);
+                        var BuyerI = (Buyer.inviter != null) ? bdb.Bill_Wallets.First(p => p.UserId == Buyer.inviter) : null;
+                        var BuyerII = (BuyerI?.inviter != null) ? bdb.Bill_Wallets.First(p => p.UserId == BuyerI.inviter) : null;
+
+                        var Seler = bdb.Bill_Wallets.First(p => p.InstituteId == bc.InstituteId);
+                        var SelerI = (Seler.inviter != null) ? bdb.Bill_Wallets.First(p => p.UserId == Seler.inviter) : null;
+                        var SelerII = (SelerI?.inviter != null) ? bdb.Bill_Wallets.First(p => p.UserId == SelerI.inviter) : null;
+
+                        var t = (new Data.Transition
+                        {
+                            Amount = m.Price * (decimal)0.60,
+                            DateTime = DateTime.UtcNow,
+                            For = $" User  {m.UserID} By {m.CourseId}",
+                            IsOut = false,
+                        });
+
+                        Buyer?.Transitions.Add(new Data.Transition
                         {
                             Amount = m.Price,
-                            For = m.CourseId.ToString(),
+                            DateTime = DateTime.UtcNow,
+                            For = $"By {m.CourseId}",
                             IsOut = true,
-                            Description = "Buy " + m.CourseId.ToString(),
                         });
-                        bw.Balance -= m.Price;
-                        if (bc.StudentsUserId.Count > bc.Capacity) { bc.buyable = true; }
-                        bdb.Bill_Courses.Update(bc);
-                        bdb.Bill_Wallets.Update(bw);
+                        Buyer?.Balance -= m.Price;
+
+                        BuyerI?.Transitions.Add(new Data.Transition
+                        {
+                            Amount = m.Price * (decimal)0.15,
+                            DateTime = DateTime.UtcNow,
+                            For = $" User  {m.UserID} By {m.CourseId}",
+                            IsOut = false,
+                        });
+                        BuyerI?.Balance += m.Price * (decimal)0.15;
+                        if (BuyerI != null) t.For += $" SelerI {BuyerI.UserId}";
+                        else t.Amount += m.Price * (decimal)0.15;
+
+                        BuyerII?.Transitions.Add(new Data.Transition
+                        {
+                            Amount = m.Price * (decimal)0.05,
+                            DateTime = DateTime.UtcNow,
+                            For = $" User  {m.UserID} By {m.CourseId}",
+                            IsOut = false,
+                        });
+                        BuyerII?.Balance += m.Price * (decimal)0.05;
+                        if (BuyerII != null) t.For += $" BuyerII {BuyerII.UserId}";
+                        else t.Amount += m.Price * (decimal)0.05;
+
+                        SelerI?.Transitions.Add(new Data.Transition
+                        {
+                            Amount = m.Price * (decimal)0.10,
+                            DateTime = DateTime.UtcNow,
+                            For = $" User  {m.UserID} By {m.CourseId}",
+                            IsOut = false,
+                        });
+                        SelerI?.Balance += m.Price * (decimal)0.10;
+                        if (SelerI != null) t.For += $" SelerI {SelerI.UserId}";
+                        else t.Amount += m.Price * (decimal)0.10;
+
+                        SelerII?.Transitions.Add(new Data.Transition
+                        {
+                            Amount = m.Price * (decimal)0.05,
+                            DateTime = DateTime.UtcNow,
+                            For = $" User  {m.UserID} By {m.CourseId}",
+                            IsOut = false,
+                        });
+                        SelerII?.Balance += m.Price * (decimal)0.05;
+                        if (SelerII != null) t.For += $" SelerI {SelerII.UserId}";
+                        else t.Amount += m.Price * (decimal)0.05;
+
+                        bdb.Bill_Wallets.Update(Buyer!);
+                        if (SelerI != null) bdb.Bill_Wallets.Update(SelerI);
+                        if (SelerII != null) bdb.Bill_Wallets.Update(SelerII);
+                        if (BuyerI != null) bdb.Bill_Wallets.Update(BuyerI);
+                        if (BuyerII != null) bdb.Bill_Wallets.Update(BuyerII);
+
+                        Admin.Balance += t.Amount;
+                        bdb.Bill_Wallets.Update(Admin);
+
                         bdb.SaveChanges();
                         break;
                     }

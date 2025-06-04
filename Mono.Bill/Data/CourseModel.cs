@@ -7,5 +7,6 @@
         public bool buyable { get; set; } = true;
         public List<Guid> StudentsUserId { get; set; } = [];
         public int Capacity { get; set; }
+        public Guid InstituteId { get; set; }
     }
 }

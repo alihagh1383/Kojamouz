@@ -12,5 +12,6 @@ namespace Mono
         public static PhoneAttribute PhoneAttribute = new PhoneAttribute();
         public const string JWTIdClaimType = ClaimTypes.NameIdentifier;
         public const string InstituteRoule = "Institute";
+        public static Guid AdminGuid = new Guid("01973b56-3996-7f61-b37e-4e8ca0ebd76f"); 
     }
 }

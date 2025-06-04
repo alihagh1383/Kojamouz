@@ -26,7 +26,7 @@ namespace Mono.Auth.Data
             return this;
         }
 
-        public bool VerifyPassword(string password) => string.IsNullOrWhiteSpace(HashPassword) && PasswordHash.Verify(password, HashPassword!);
+        public bool VerifyPassword(string password) => !string.IsNullOrWhiteSpace(HashPassword) && PasswordHash.Verify(password, HashPassword!);
 
         public List<Claim> GetClaims(params List<RoleModel> roles)
         {
