@@ -18,6 +18,7 @@
 	<ItemGroup>
 		<ProjectReference Include="..\Mono.Auth\Mono.Auth.csproj" />
 		<ProjectReference Include="..\Mono.Institute\Mono.Institute.csproj" />
+		<ProjectReference Include="..\Mono.Student\Mono.Student.csproj" />
 	</ItemGroup>
 
 </Project>
