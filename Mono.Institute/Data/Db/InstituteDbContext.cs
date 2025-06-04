@@ -2,12 +2,8 @@
 
 namespace Mono.Institute.Data.Db
 {
-    public class InstituteDbContext : DbContext
+    public class InstituteDbContext(DbContextOptions<InstituteDbContext> options) : DbContext(options)
     {
-        public InstituteDbContext(DbContextOptions<InstituteDbContext> options) : base(options)
-        {
-
-        }
         public DbSet<InstituteModel> Institute_Institutes { get; set; }
         public DbSet<CourseModel> Institute_Courses { get; set; }
         public DbSet<CategoryModel> Institute_Categories { get; set; }

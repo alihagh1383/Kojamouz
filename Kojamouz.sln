@@ -25,6 +25,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Mono.Bill", "Mono.Bill\Mono
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Mono.Institute", "Mono.Institute\Mono.Institute.csproj", "{94F681B7-9F04-4232-99AD-6BFE3AB3BF7B}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Mono.Student", "Mono.Student\Mono.Student.csproj", "{41DF77EB-019F-4C8C-BA45-CB2ADEEEB196}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -107,6 +109,18 @@ Global
 		{94F681B7-9F04-4232-99AD-6BFE3AB3BF7B}.Release|x64.Build.0 = Release|Any CPU
 		{94F681B7-9F04-4232-99AD-6BFE3AB3BF7B}.Release|x86.ActiveCfg = Release|Any CPU
 		{94F681B7-9F04-4232-99AD-6BFE3AB3BF7B}.Release|x86.Build.0 = Release|Any CPU
+		{41DF77EB-019F-4C8C-BA45-CB2ADEEEB196}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{41DF77EB-019F-4C8C-BA45-CB2ADEEEB196}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{41DF77EB-019F-4C8C-BA45-CB2ADEEEB196}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{41DF77EB-019F-4C8C-BA45-CB2ADEEEB196}.Debug|x64.Build.0 = Debug|Any CPU
+		{41DF77EB-019F-4C8C-BA45-CB2ADEEEB196}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{41DF77EB-019F-4C8C-BA45-CB2ADEEEB196}.Debug|x86.Build.0 = Debug|Any CPU
+		{41DF77EB-019F-4C8C-BA45-CB2ADEEEB196}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{41DF77EB-019F-4C8C-BA45-CB2ADEEEB196}.Release|Any CPU.Build.0 = Release|Any CPU
+		{41DF77EB-019F-4C8C-BA45-CB2ADEEEB196}.Release|x64.ActiveCfg = Release|Any CPU
+		{41DF77EB-019F-4C8C-BA45-CB2ADEEEB196}.Release|x64.Build.0 = Release|Any CPU
+		{41DF77EB-019F-4C8C-BA45-CB2ADEEEB196}.Release|x86.ActiveCfg = Release|Any CPU
+		{41DF77EB-019F-4C8C-BA45-CB2ADEEEB196}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
