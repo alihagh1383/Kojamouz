@@ -17,15 +17,14 @@ var builder = WebApplication.CreateBuilder(args);
 // Add AutoMapper
 builder.Services.AddAutoMapper(
     typeof(Mono.Auth.Asm),
-    typeof(Mono.Bill.Asm),
     typeof(Mono.Student.Asm),
     typeof(Mono.Institute.Asm));
 // Add Controllers
 builder.Services.AddControllers()
     .AddApplicationPart(typeof(Mono.Auth.Asm).Assembly)
-    .AddApplicationPart(typeof(Mono.Bill.Asm).Assembly)
     .AddApplicationPart(typeof(Mono.Student.Asm).Assembly)
-    .AddApplicationPart(typeof(Mono.Institute.Asm).Assembly);
+    .AddApplicationPart(typeof(Mono.Institute.Asm).Assembly)
+    .AddJsonOptions(p => p.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 // Auth Add
 MrX.Web.Auth.Jwt.AddJwtAuthentication(builder, "Kojamouz", true, secretKey: builder.Configuration["JWTKey"]);
 // Add OpenApi  
