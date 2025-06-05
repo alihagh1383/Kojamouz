@@ -7,18 +7,24 @@ using System.Security.Claims;
 
 namespace Mono.Auth.Data
 {
-    [Index(nameof(Username), IsUnique = true)]
-    [Index(nameof(Phone), IsUnique = true)]
     public class UserModel
     {
         [Key] public Guid Id { get; set; } = Guid.CreateVersion7();
+        public UserModel? User { get; set; }
         [Required, MaxLength(100)] public string Username { get; set; } = null!;
         [MaxLength(500)] public string? HashPassword { get; set; } = null!;
         [MaxLength(200)] public string? ProfilePicture { get; set; }
         [DefaultValue(false)] public bool PhoneIsConfirmed { get; set; } = false;
         [MaxLength(50)] public string? Phone { get; set; }
         public ICollection<OtpModel> Otps { get; set; } = [];
-        public ICollection<Guid> Roles { get; set; } = [];
+        public ICollection<RoleModel> Roles { get; set; } = [];
+
+        public InstituteModel? Institute { get; set; }
+        public StudentModel? Student { get; set; }
+        public ProfessorModel? Professor { get; set; }
+
+
+
 
         public UserModel SetPassword(string password)
         {
@@ -39,7 +45,7 @@ namespace Mono.Auth.Data
             claims.AddRange(roles.Select(Role => new Claim(ClaimTypes.Role, Role.Name)));
             return claims;
         }
-        public List<RoleModel> GetRoles(AuthDbcontext dbContext) => [.. dbContext.Auth_Roles.Where(r => Roles.Contains(r.Id))];
+        public List<RoleModel> GetRoles(AuthDbcontext dbContext) => [.. dbContext.Auth_Roles.Where(r => Roles.Contains(r))];
     }
     public class OtpModel
     {

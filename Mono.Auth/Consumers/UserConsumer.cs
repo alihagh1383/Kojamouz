@@ -90,7 +90,7 @@ namespace Mono.Auth.Consumers
                         var r = authdb.Auth_Roles.FirstOrDefault(p => p.Name == m.Roule);
                         r ??= authdb.Auth_Roles.Add(new Data.RoleModel { Name = m.Roule }).Entity;
                         authdb.SaveChanges();
-                        U.Roles.Add(r.Id);
+                        U.Roles.Add(r);
                         authdb.Auth_Users.Update(U);
                         authdb.SaveChanges();
                         break;

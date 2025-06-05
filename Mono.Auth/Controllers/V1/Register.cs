@@ -29,6 +29,8 @@ namespace Mono.Auth.Controllers.V1
             bus.AddEvent(ue);
             return Ok(ue.Id);
         }
+
+
         [HttpGet("{Phone}")]
         [ProducesResponseType(typeof(Guid), StatusCodes.Status200OK, Description = "Ok")]
         [ProducesResponseType(StatusCodes.Status409Conflict, Description = "User Exist")]

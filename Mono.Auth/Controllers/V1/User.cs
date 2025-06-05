@@ -14,7 +14,7 @@ namespace Mono.Auth.Controllers.V1
         [Authorize]
         [HttpGet("")]
         [ProducesResponseType(typeof(UserGetMeResponse), StatusCodes.Status200OK, Description = "Ok")]
-        [ProducesResponseType(StatusCodes.Status403Forbidden, Description = "Jwt Token Data Not Valid")]
+        [ProducesResponseType(StatusCodes.Status403Forbidden, Description = "Jwt Token DataModel Not Valid")]
         [ProducesResponseType(StatusCodes.Status404NotFound, Description = "User From Jwt Not Found")]
         [EndpointSummary(nameof(GetMe))]
         public IActionResult GetMe()

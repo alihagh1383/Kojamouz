@@ -53,7 +53,7 @@ namespace Mono.Auth.Controllers.V1
         }
 
 
-        [HttpPost("")]
+        [HttpPost]
         [ProducesResponseType(typeof(string), StatusCodes.Status200OK, Description = "Ok")]
         [ProducesResponseType(StatusCodes.Status404NotFound, Description = "Phone Not Found")]
         [ProducesResponseType(StatusCodes.Status403Forbidden, Description = "Otp Was Wrong")]
