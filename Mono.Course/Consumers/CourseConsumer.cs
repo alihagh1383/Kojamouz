@@ -67,23 +67,23 @@ namespace Mono.Institute.Consumers
                             Accessories = m.Accessories,
                             Address = m.Address,
                             Capacity = m.Capacity,
-                            Category = m.Category,
+                            CategoryId = m.Category,
                             CertificateType = m.CertificateType,
                             Description = m.Description,
                             Discount = m.Discount,
                             EndDate = m.EndDate,
                             HasDormitory = m.HasDormitory,
-                            Images = m.Images,
-                            Institute = m.Institute,
+                            ImageIds = m.Images,
+                            InstituteId = m.Institute,
                             Level = m.Level,
-                            LocationRange = m.LocationRange,
+                            LocationRangeId = m.LocationRange,
                             MinCapacity = m.MinCapacity,
                             Price = m.Price,
                             Name = m.Name,
                             Requirements = m.Requirements,
                             StartDate = m.StartDate,
                             Times = m.Times,
-                            Professor = m.Professors,
+                            ProfessorId = m.Professors,
                         });
                         idb.SaveChanges();
                         break;
@@ -99,23 +99,23 @@ namespace Mono.Institute.Consumers
                             Ic.Accessories = m.Accessories;
                             Ic.Address = m.Address;
                             Ic.Capacity = m.Capacity;
-                            Ic.Category = m.Category;
+                            Ic.CategoryId = m.Category;
                             Ic.CertificateType = m.CertificateType;
                             Ic.Description = m.Description;
                             Ic.Discount = m.Discount;
                             Ic.EndDate = m.EndDate;
                             Ic.HasDormitory = m.HasDormitory;
-                            Ic.Images = m.Images;
-                            Ic.Institute = m.Institute;
+                            Ic.ImageIds = m.Images;
+                            Ic.InstituteId = m.Institute;
                             Ic.Level = m.Level;
-                            Ic.LocationRange = m.LocationRange;
+                            Ic.LocationRangeId = m.LocationRange;
                             Ic.MinCapacity = m.MinCapacity;
                             Ic.Price = m.Price;
                             Ic.Name = m.Name;
                             Ic.Requirements = m.Requirements;
                             Ic.StartDate = m.StartDate;
                             Ic.Times = m.Times;
-                            Ic.Professor = m.Professors;
+                            Ic.ProfessorId = m.Professors;
                             idb.Course_Courses.Update(Ic);
                             idb.SaveChanges();
                         }

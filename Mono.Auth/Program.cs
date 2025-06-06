@@ -15,25 +15,32 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddAutoMapper(typeof(Program));
 
 builder.Services.AddControllers().AddNewtonsoftJson(s => { s.SerializerSettings.Converters.Add(new StringEnumConverter()); });
+
 // Auth Add
 MrX.Web.Auth.Jwt.AddJwtAuthentication(builder, "Kojamouz", true, secretKey: builder.Configuration["JWTKey"]);
+
 // Add OpenApi  
 Mono.Share.Methods.OpenAPI.AddOpenApi(builder.Services);
+
 // Add DbContext 
 Mono.Share.Methods.DbAdd.AddDbContextPool<AuthDbcontext>(builder.Services, "Auth", builder.Configuration, builder.Environment.IsDevelopment());
+
 // Add Cors
 builder.Services.AddCors(p => p.AddDefaultPolicy(p => p.AllowAnyHeader().AllowAnyOrigin().AllowAnyMethod()));
 builder.Services.AddCors(p => p.AddDefaultPolicy(p => p.AllowAnyHeader().AllowAnyOrigin().AllowAnyMethod()));
+
 // Add Event Bus 
 builder.Services.AddSingleton<KafkaProducerService>();
 builder.Services.AddSingleton<EventBus>();
 builder.Services.AddHostedService(p => p.GetService<EventBus>()!);
+
 // Add Event Consumers
 builder.Services.AddHostedService<Mono.Auth.Consumers.UserConsumer>();
 builder.Services.AddHostedService<Mono.Auth.Consumers.InstituteConsumer>();
 builder.Services.AddHostedService<Mono.Auth.Consumers.LocationRangeConsumer>();
 builder.Services.AddHostedService<Mono.Auth.Consumers.ProfessorConsumer>();
 builder.Services.AddHostedService<Mono.Auth.Consumers.SMSConsumer>();
+
 // Add Externals
 builder.Services.AddSingleton<SMS_Hirosms>();
 

@@ -6,16 +6,19 @@ namespace Mono.Course.Data
     {
         public Guid Id { get; set; }
         public string Name { get; set; } = null!;
-        public Guid Institute { get; set; }
-        public Guid Professor { get; set; }
+        public Guid InstituteId { get; set; }
+        public Guid ProfessorId { get; set; }
+        public virtual CategoryModel Category { get; set; } = null!;
+        public Guid CategoryId { get; set; }
+        public virtual LocationRangeModel LocationRange { get; set; } = null!;
+        public Guid LocationRangeId { get; set; }
+        public List<Guid> StudentIds { get; set; } = [];
         public decimal Price { get; set; }
-        public Guid LocationRange { get; set; }
         public string? Address { get; set; }
-        public List<Guid> Images { get; set; } = [];
+        public List<Guid> ImageIds { get; set; } = [];
         public string? Description { get; set; }
         public int Capacity { get; set; }
         public int MinCapacity { get; set; }
-        public Guid Category { get; set; }
         public List<DayTimeLen> Times { get; set; } = [];
         public DateOnly StartDate { get; set; }
         public DateOnly EndDate { get; set; }
@@ -27,9 +30,8 @@ namespace Mono.Course.Data
         public bool HasDormitory { get; set; } = false;
         public float Rating { get; set; }
         public List<Comment> Comments { get; set; } = [];
-        public List<Guid> StudentsUserId { get; set; } = [];
-        public List<Peractic> Peractics {get; set;} = [];
-        public List<Files> Files {get; set;} = [];
+        public List<Peractic> Peractics { get; set; } = [];
+        public List<Files> Files { get; set; } = [];
         public bool Full { get; set; } = false;
     }
     public class Comment
@@ -40,7 +42,9 @@ namespace Mono.Course.Data
     }
     public class Peractic
     {
+        public Guid Id { get; set; }
         public List<Files> FileId { get; set; } = [];
-        public string Name {get; set;} = null!;
+        public string Name { get; set; } = null!;
+
     }
 }

@@ -6,7 +6,7 @@ using Mono.Course.DTO;
 
 namespace Mono.Course.Controllers.V1
 {
-    [Route("api/Institute/v1/[controller]")]
+    [Route("api/InstituteId/v1/[controller]")]
     [ApiController]
     public class Category(CourseDbContext context) : ControllerBase
     {
