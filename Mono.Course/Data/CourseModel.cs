@@ -45,6 +45,13 @@ namespace Mono.Course.Data
         public Guid Id { get; set; }
         public List<Files> FileId { get; set; } = [];
         public string Name { get; set; } = null!;
-
+        public ICollection<PeracticSolve> Solves { get; set; } = [];
+    }
+    public class PeracticSolve
+    {
+        public Guid UserId { set; get; }
+        public string? Description { get; set; }
+        public float Rating { set; get; }
+        public ICollection<Files> Files { get; set; } = [];
     }
 }

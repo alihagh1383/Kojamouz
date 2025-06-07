@@ -127,8 +127,8 @@ namespace Mono.Institute.Consumers
                         var m = JsonConvert.DeserializeObject<Events.Course.PreBuy>(result.Message.Value);
                         if (m == null) { _logger.LogError("Topic {Topic} Message Not Valid", result.Topic); return; }
                         var Ic = idb.Course_Courses.First(p => p.Id == m.CourseId);
-                        Ic.StudentsUserId.Add(m.UserID);
-                        if (Ic.StudentsUserId.Count > Ic.Capacity) { Ic.Full = true; }
+                        Ic.StudentIds.Add(m.UserID);
+                        if (Ic.StudentIds.Count > Ic.Capacity) { Ic.Full = true; }
                         idb.Course_Courses.Update(Ic);
                         idb.SaveChanges();
                         break;

@@ -5,7 +5,7 @@ namespace Mono.Auth.Data
     public class InstituteModel
     {
         public Guid Id { get; set; }
-    virtual    public UserModel User { get; set; } = null!;
+        virtual public UserModel User { get; set; } = null!;
         public Guid UserId { get; set; }
         public string Name { get; set; } = null!;
         public string? Description { get; set; }
