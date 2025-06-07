@@ -31,8 +31,16 @@ namespace Mono.Course.Data
         public float Rating { get; set; }
         public List<Comment> Comments { get; set; } = [];
         public List<Peractic> Peractics { get; set; } = [];
-        public List<Files> Files { get; set; } = [];
+        public ICollection<Peresent> Peresents { get; set; } = [];
+        public List<Files> Files
+        { get; set; } = [];
         public bool Full { get; set; } = false;
+    }
+    public class Peresent
+    {
+        public Guid Id { get; set; }
+        public DayTimeLen? DayTimeLen { get; set; }
+        public ICollection<Guid> UserIds { set; get; } = [];
     }
     public class Comment
     {
