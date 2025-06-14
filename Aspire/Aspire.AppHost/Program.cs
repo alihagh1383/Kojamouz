@@ -1,19 +1,18 @@
+using Aspire.Hosting;
+
 var builder = DistributedApplication.CreateBuilder(args);
 
-//var apiService = builder.AddProject<Projects.Aspire_ApiService>("apiservice");
+var db = builder.AddMongoDB("MongoDB")
+    .WithLifetime(ContainerLifetime.Persistent);
 
-//builder.AddProject<Projects.Aspire_Web>("webfrontend")
-//    .WithExternalHttpEndpoints()
-//    .WithReference(apiService)
-//    .WaitFor(apiService);
+var ka = builder.AddKafka("Kafka");
 
-builder.AddProject<Projects.MicroApi_Auth>("microapi-auth");
-
-//var apiService = builder.AddProject<Projects.Aspire_ApiService>("apiservice");
-
-//builder.AddProject<Projects.Aspire_Web>("webfrontend")
-//    .WithExternalHttpEndpoints()
-//    .WithReference(apiService)
-//    .WaitFor(apiService);
+builder.AddProject<Projects.Micro_Auth>("micro-auth")
+    .WithReference(db.AddDatabase("Auth"))
+    .WaitFor(db)
+    .WithReference(ka)
+    .WaitFor(ka)
+    //.WithEnvironment("ConnectionStrings__MongoDB", "mongodb://localhost:27017/")
+    ;
 
 builder.Build().Run();
