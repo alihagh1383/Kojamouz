@@ -2,7 +2,6 @@
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
-using MongoDB.Driver;
 using Newtonsoft.Json.Converters;
 
 public static class Init
@@ -16,7 +15,7 @@ public static class Init
             services.AddControllers().AddNewtonsoftJson(s => { s.SerializerSettings.Converters.Add(new StringEnumConverter()); });
             Documenting.AddDocumenting(services);
             services.AddCors(p => p.AddDefaultPolicy(p => p.AllowAnyHeader().AllowAnyOrigin().AllowAnyMethod()));
-            
+
         }
     }
     extension(IHostApplicationBuilder builder)

@@ -1,7 +1,4 @@
 ﻿using Common.Type.Db;
-using System;
-using System.Collections.Generic;
-using System.Text;
 
 namespace Common.Event
 {

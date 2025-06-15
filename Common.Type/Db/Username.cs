@@ -1,17 +1,25 @@
 ﻿using Common.Exception.Ex;
+using System.ComponentModel.DataAnnotations;
 
 namespace Common.Type.Db
 {
     public class Username
     {
-        public string _username { get; private set; } = null!;
-        public Username() { }
-        public Username(string username)
+        private string _username { get; set; } = null!;
+
+        [MinLength(8)]
+        [Required(AllowEmptyStrings = false)]
+        public string Value
         {
-            if (username == null) throw new UsernameNullEx();
-            if (username.Length < 8) throw new UsernameMinLenEx();
-            _username = username;
+            get => _username; set
+            {
+                if (value == null) throw new UsernameNullEx();
+                if (value.Length < 8) throw new UsernameMinLenEx();
+                _username = value;
+            }
         }
+        public Username() { }
+        public Username(string username) { Value = username; }
 
         public static implicit operator string(Username u) { return u._username; }
         public static implicit operator Username(string username) { return new Username(username); }

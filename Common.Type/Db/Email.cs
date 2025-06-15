@@ -6,13 +6,20 @@ namespace Common.Type.Db
     public class Email
     {
         static EmailAddressAttribute addressAttribute = new EmailAddressAttribute();
-        public string _email { get; private set; } = null!;
-        public Email() { }
-        public Email(string email)
+        private string _email { get; set; } = null!;
+        [EmailAddress]
+        [Required(AllowEmptyStrings = false)]
+        public string Value
         {
-            if (!addressAttribute.IsValid(email)) throw new EmailNotValidEx();
-            _email = email;
+            get => _email; set
+            {
+                if (!addressAttribute.IsValid(value)) throw new EmailNotValidEx();
+                _email = value;
+            }
         }
+
+        public Email() { }
+        public Email(string email) { Value = email; }
 
         public static implicit operator Email?(string? email) { if (string.IsNullOrWhiteSpace(email)) return null; return new Email(email); }
         public static implicit operator string?(Email? address) { return address?._email; }

@@ -1,5 +1,6 @@
 ﻿using Common.Exception.Ex;
 using Common.Type.Db;
+using Common.Type.Enum;
 using Micro.Auth.Models.Db;
 using Micro.Auth.Repositories.Interface;
 using MongoDB.Driver;
@@ -85,12 +86,22 @@ namespace Micro.Auth.Repositories.Imp
                 Builders<User>.Filter.Eq(p => p.Id, id),
                 Builders<User>.Update.Set(p => p.Otps, u.Otps));
         }
-
-        public void ClearOtps(Id id)
+        public void AddOtp(Phone phone, Otp otp)
         {
+            if (GetByPhone(phone) is not { } u) throw new PhoneNotExistEx();
+            u.Otps.Add(otp);
+            Collection.UpdateOne(
+                Builders<User>.Filter.Eq(p => p.Phone, phone),
+                Builders<User>.Update.Set(p => p.Otps, u.Otps));
+        }
+
+        public void ClearOtps(Id id, OtpType type)
+        {
+            if (GetById(id) is not { } u) throw new UserIdNotExistEx();
+            u.Otps = u.Otps.Where(p => p.OtpFor != OtpType.Phone).ToList();
             Collection.UpdateOne(
                 Builders<User>.Filter.Eq(p => p.Id, id),
-                Builders<User>.Update.Set(p => p.Otps, []));
+                Builders<User>.Update.Set(p => p.Otps, u.Otps));
         }
 
         public void ChengePassByUsername(Username username, Password password)
@@ -121,12 +132,21 @@ namespace Micro.Auth.Repositories.Imp
                Builders<User>.Update.Set(p => p.Password, password));
         }
 
-        public void EditProf(Id id, Username username, Email? email = null, Phone? phone = null)
+        public void EditProf(Id id, Username? username = null, Email? email = null, Phone? phone = null)
         {
-            var update = Builders<User>.Update.Set(p => p.UserName, username);
-            if (email is not null) update.Set(p => p.Email, email);
-            if (phone is not null) update.Set(p => p.Phone, phone);
-            Collection.UpdateOne(Builders<User>.Filter.Eq(p => p.Id, id), update);
+
+            UpdateDefinition<User>? update = null;
+            if (username is not null) update = Builders<User>.Update.Set(p => p.UserName, username);
+            if (email is not null)
+                update = (update is null)
+                     ? update.Set(p => p.Email, email).Set(p => p.IsEmailConfirmed, false)
+                     : Builders<User>.Update.Set(p => p.Email, email).Set(p => p.IsEmailConfirmed, false);
+            if (phone is not null)
+                update = (update is null)
+                     ? update.Set(p => p.Phone, phone).Set(p => p.IsPhoneConfirmed, false)
+                     : Builders<User>.Update.Set(p => p.Phone, phone).Set(p => p.IsPhoneConfirmed, false);
+            if (update is not null)
+                Collection.UpdateOne(Builders<User>.Filter.Eq(p => p.Id, id), update);
         }
 
         public void EditProf(Phone phone, Username username, Email? email = null)
@@ -135,5 +155,7 @@ namespace Micro.Auth.Repositories.Imp
             if (email is not null) update.Set(p => p.Email, email);
             Collection.UpdateOne(Builders<User>.Filter.Eq(p => p.Phone, phone), update);
         }
+
+
     }
 }

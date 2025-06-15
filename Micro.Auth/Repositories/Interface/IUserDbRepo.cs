@@ -1,4 +1,5 @@
 ﻿using Common.Type.Db;
+using Common.Type.Enum;
 using Micro.Auth.Models.Db;
 
 namespace Micro.Auth.Repositories.Interface
@@ -20,14 +21,15 @@ namespace Micro.Auth.Repositories.Interface
 
         public ICollection<Otp> GetUserOtps(Id id);
         public void AddOtp(Id id, Otp otp);
-        public void ClearOtps(Id id);
+        public void AddOtp(Phone phone, Otp otp);
+        public void ClearOtps(Id id, OtpType type);
 
         public void ChengePassByUsername(Username username, Password password);
         public void ChengePassByEmail(Email email, Password password);
         public void ChengePassByPhone(Phone phone, Password password);
         public void ChengePassById(Id id, Password password);
 
-        public void EditProf(Id id, Username username, Email? email = null, Phone? phone = null);
+        public void EditProf(Id id, Username? username = null, Email? email = null, Phone? phone = null);
         public void EditProf(Phone phone, Username username, Email? email = null);
     }
 }

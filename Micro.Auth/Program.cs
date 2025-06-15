@@ -1,12 +1,10 @@
-using Common.Event;
-
 var builder = WebApplication.CreateBuilder(args);
 
 builder.AddServiceDefaults();
 
 builder.AddMongoDBClient("Auth");
 
-builder.AddKafkaProducer<string,UserRegisterEvent>("Kafka");
+builder.AddKafkaProducer<string, object>("Kafka");
 
 builder.InitAll(typeof(Program));
 
