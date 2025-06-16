@@ -31,5 +31,7 @@ namespace Micro.Auth.Repositories.Interface
 
         public void EditProf(Id id, Username? username = null, Email? email = null, Phone? phone = null);
         public void EditProf(Phone phone, Username username, Email? email = null);
+
+        public void AddRole(Id id, string Role);
     }
 }

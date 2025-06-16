@@ -80,19 +80,15 @@ namespace Micro.Auth.Repositories.Imp
         }
         public void AddOtp(Id id, Otp otp)
         {
-            if (GetById(id) is not { } u) throw new UserIdNotExistEx();
-            u.Otps.Add(otp);
             Collection.UpdateOne(
                 Builders<User>.Filter.Eq(p => p.Id, id),
-                Builders<User>.Update.Set(p => p.Otps, u.Otps));
+                Builders<User>.Update.AddToSet(p => p.Otps, otp));
         }
         public void AddOtp(Phone phone, Otp otp)
         {
-            if (GetByPhone(phone) is not { } u) throw new PhoneNotExistEx();
-            u.Otps.Add(otp);
             Collection.UpdateOne(
                 Builders<User>.Filter.Eq(p => p.Phone, phone),
-                Builders<User>.Update.Set(p => p.Otps, u.Otps));
+                Builders<User>.Update.AddToSet(p => p.Otps, otp));
         }
 
         public void ClearOtps(Id id, OtpType type)
@@ -156,6 +152,11 @@ namespace Micro.Auth.Repositories.Imp
             Collection.UpdateOne(Builders<User>.Filter.Eq(p => p.Phone, phone), update);
         }
 
-
+        public void AddRole(Id id, string Role)
+        {
+            Collection.UpdateOne(
+              Builders<User>.Filter.Eq(p => p.Id, id),
+              Builders<User>.Update.AddToSet(p => p.Roles, Role));
+        }
     }
 }
