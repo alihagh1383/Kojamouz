@@ -8,13 +8,27 @@ var ka = builder.AddKafka("Kafka")
     .WithDataBindMount(Path.Combine(AppContext.BaseDirectory, "Kafka"))
     .WithLifetime(ContainerLifetime.Persistent);
 
-builder.AddProject<Projects.Micro_Auth>("micro-auth")
+
+
+
+
+var auth = builder.AddProject<Projects.Micro_Auth>("micro-auth")
     .AsHttp2Service()
-    .WithReference(db.AddDatabase("Auth"))
-    .WaitFor(db)
-    .WithReference(ka)
-    .WaitFor(ka)
-    //.WithEnvironment("ConnectionStrings__MongoDB", "mongodb://localhost:27017/")
-    ;
+    .WithReference(db.AddDatabase("AuthDB")).WaitFor(db)
+    .WithReference(ka).WaitFor(ka);
+
+
+
+
+
+
+
+
+
+
+
+
+
+builder.AddProject<Projects.Micro_Auth_Test>("micro-auth-test").WithParentRelationship(auth).WithReference(auth).WaitFor(auth);
 
 builder.Build().Run();

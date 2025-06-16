@@ -18,6 +18,7 @@
 	</ItemGroup>
 
 	<ItemGroup>
+	  <ProjectReference Include="..\..\Micro.Auth.Test\Micro.Auth.Test.csproj" />
 	  <ProjectReference Include="..\..\Micro.Auth\Micro.Auth.csproj" />
 	</ItemGroup>
 
