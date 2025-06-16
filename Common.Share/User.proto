@@ -1,0 +1,14 @@
+syntax = "proto3";
+
+option csharp_namespace = "Micro.Share";
+
+service UserService {
+    rpc AddRole (AddRoleReq) returns (AddRoleRes);
+    rpc CheckInRole (CheckInRoleReq) returns (ChickInRoleRes);
+}
+
+message AddRoleReq {string user_id = 1;string role = 2;}
+message AddRoleRes {}
+
+message CheckInRoleReq {string user_id = 1;string role = 2;}
+message ChickInRoleRes {string user_id = 1;string role = 2;bool in_role = 3;}

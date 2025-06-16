@@ -6,6 +6,11 @@
 		<LangVersion>preview</LangVersion>
 		<Nullable>enable</Nullable>
 	</PropertyGroup>
+
+	<ItemGroup>
+	  <None Remove="User.proto" />
+	</ItemGroup>
+
 	<ItemGroup>
 		<FrameworkReference Include="Microsoft.AspNetCore.App" />
 		<PackageReference Include="Aspire.Confluent.Kafka" Version="9.3.1" />
@@ -16,6 +21,11 @@
 		<PackageReference Include="Scalar.AspNetCore.Microsoft" Version="2.4.6" />
 		<PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="9.0.5" />
 		<PackageReference Include="AutoMapper" Version="14.0.0" />
+		<PackageReference Include="Grpc.AspNetCore" Version="2.71.0" />
+	</ItemGroup>
+
+	<ItemGroup>
+	  <Protobuf Include="User.proto" />
 	</ItemGroup>
 
 </Project>
