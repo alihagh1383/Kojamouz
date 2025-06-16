@@ -18,8 +18,10 @@
 	</ItemGroup>
 
 	<ItemGroup>
-	  <ProjectReference Include="..\..\Micro.Auth.Test\Micro.Auth.Test.csproj" />
+	  <ProjectReference Include="..\..\Micro.Auth.Test\Micro.Auth.Test.fsproj" />
 	  <ProjectReference Include="..\..\Micro.Auth\Micro.Auth.csproj" />
+	  <ProjectReference Include="..\..\Micro.Institute.Test\Micro.Institute.Test.fsproj" />
+	  <ProjectReference Include="..\..\Micro.Institute\Micro.Institute.csproj" />
 	</ItemGroup>
 
 </Project>

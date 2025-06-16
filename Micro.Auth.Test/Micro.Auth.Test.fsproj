@@ -2,10 +2,14 @@
 
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
-    <Nullable>enable</Nullable>
-    <ImplicitUsings>enable</ImplicitUsings>
-    <UserSecretsId>dotnet-Micro.Auth.Test-747b480d-184b-46dc-a7bb-5b11986b335d</UserSecretsId>
+    <UserSecretsId>dotnet-Micro.Auth.Test-cb8bad6d-b006-4658-a554-e3306dd19f01</UserSecretsId>
   </PropertyGroup>
+
+
+  <ItemGroup>
+    <Compile Include="Worker.fs" />
+    <Compile Include="Program.fs" />
+  </ItemGroup>
 
   <ItemGroup>
     <PackageReference Include="Microsoft.Extensions.Hosting" Version="10.0.0-preview.3.25171.5" />
@@ -13,6 +17,5 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Aspire\Aspire.ServiceDefaults\Aspire.ServiceDefaults.csproj" />
-    <ProjectReference Include="..\Micro.Auth\Micro.Auth.csproj" />
   </ItemGroup>
 </Project>
